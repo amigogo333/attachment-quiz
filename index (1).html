@@ -1,0 +1,255 @@
+<title>親近關係自我探索</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one question per screen, thumb-reachable 5-point scale; result as a two-axis map (avoidance x anxiety). */
+:root{
+  --bg:#f2f5f7; --surface:#ffffff; --fg:#14262b; --muted:#5a6b72; --line:#d5dde1;
+  --accent:#2c5f8a; --accent-fg:#ffffff; --accent-soft:#dfeaf3; --mark:#c2410c;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1b20; --surface:#17262c; --fg:#e6eef1; --muted:#9db0b8; --line:#2b3f47;
+  --accent:#7fb2dc; --accent-fg:#0f1b20; --accent-soft:#1f3a4b; --mark:#fb923c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1b20; --surface:#17262c; --fg:#e6eef1; --muted:#9db0b8; --line:#2b3f47;
+  --accent:#7fb2dc; --accent-fg:#0f1b20; --accent-soft:#1f3a4b; --mark:#fb923c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);line-height:1.7;font-size:16px;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:20px;min-width:0}
+h1{font-size:1.7rem;line-height:1.3;margin:0;text-wrap:balance;letter-spacing:.02em}
+h2{font-size:1.25rem;margin:0 0 .4rem;text-wrap:balance}
+h3{font-size:.8rem;letter-spacing:.12em;color:var(--muted);margin:0 0 .3rem;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted);font-size:.9rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.note{border-left:3px solid var(--accent);padding:2px 0 2px 12px;color:var(--muted);font-size:.9rem}
+button{font:inherit;cursor:pointer}
+.primary{background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:13px 18px;font-weight:600;min-height:48px}
+.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-height:44px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.q{font-size:1.2rem;line-height:1.6;min-height:5.2em;text-wrap:pretty}
+.scale{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:50px}
+.opt b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);font-size:.85rem;flex:none;background:var(--surface)}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt[aria-pressed="true"] b{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.hero-type{font-size:1.9rem;margin:0;line-height:1.25}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.score{background:var(--bg);border-radius:10px;padding:12px 14px}
+.score strong{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums;line-height:1.3}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:3px}
+.chartbox{overflow-x:auto}
+svg{display:block;width:100%;max-width:360px;height:auto;margin:0 auto}
+.ax{stroke:var(--line);stroke-width:1;fill:none}
+.cut{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.zone{fill:var(--bg)}
+.zone.on{fill:var(--accent-soft)}
+.lab{fill:var(--muted);font-size:11px;font-family:var(--font-body)}
+.lab.on{fill:var(--fg);font-weight:700}
+.dot{fill:var(--mark);stroke:var(--surface);stroke-width:2}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+[hidden]{display:none!important}
+</style>
+
+<div class="wrap" id="app">
+
+<section id="intro" class="wrap">
+  <div>
+    <h3>自我探索小測驗</h3>
+    <h1>你在親近關係裡，習慣怎麼靠近與保持距離？</h1>
+  </div>
+  <div class="card">
+    <p>共 16 題，約 3 分鐘。請想著你生活中親近的人（家人、好友、伴侶），憑直覺選出最符合你「平常」感覺的選項。沒有對錯，也沒有好壞。</p>
+    <p class="muted">測驗從兩個向度看你的傾向：<b>依附焦慮</b>（擔心被拋下、需要確認）與<b>依附逃避</b>（與人太靠近會不自在、習慣靠自己）。</p>
+    <div class="note">這是自我探索與教育用途的簡易測驗，不是心理診斷，也不能取代專業評估。你的答案只在這個頁面計算，不會被儲存或上傳。</div>
+    <button class="primary" id="start">開始測驗</button>
+  </div>
+</section>
+
+<section id="quiz" class="wrap" hidden>
+  <div class="meta"><span id="count">第 1 / 16 題</span><span>1 = 非常不同意　5 = 非常同意</span></div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+  <div class="card">
+    <p class="q" id="qtext" aria-live="polite"></p>
+    <div class="scale" id="scale" role="group" aria-label="同意程度"></div>
+  </div>
+  <div class="nav">
+    <button class="ghost" id="back">上一題</button>
+    <button class="primary" id="next" disabled>下一題</button>
+  </div>
+</section>
+
+<section id="result" class="wrap" hidden>
+  <div class="card">
+    <h3>你的結果</h3>
+    <p class="hero-type" id="rType"></p>
+    <p id="rNear" class="muted" hidden></p>
+    <p id="rDesc"></p>
+  </div>
+  <div class="card">
+    <h3>你在兩個向度的分數（1–5 分）</h3>
+    <div class="scores">
+      <div class="score"><span class="muted">依附焦慮</span><strong id="sAnx"></strong><div class="bar"><i id="bAnx"></i></div></div>
+      <div class="score"><span class="muted">依附逃避</span><strong id="sAvo"></strong><div class="bar"><i id="bAvo"></i></div></div>
+    </div>
+    <div class="chartbox" id="chart"></div>
+    <p class="muted">虛線是暫定分界點 3 分。人通常不會剛好落在某一型，越靠近中心越是混合的樣子。</p>
+  </div>
+  <div class="card">
+    <div><h3>可能的優勢</h3><ul id="rPros"></ul></div>
+    <div><h3>可能的挑戰</h3><ul id="rCons"></ul></div>
+    <div><h3>可以試試看</h3><ul id="rTips"></ul></div>
+  </div>
+  <div class="note">依附傾向會受近期經驗與當下心情影響，也會隨新的關係經驗慢慢改變。這份結果只是一個起點。如果你對自己的關係感到困擾，可以聯絡學校的諮商中心或輔導室，與專業人員聊聊。</div>
+  <button class="ghost" id="again">重新作答</button>
+</section>
+
+</div>
+
+<script>
+(function(){
+  // 自編題目：對應「焦慮」與「逃避」兩個向度（未經信效度檢驗）。rev = 反向題。
+  var ITEMS = [
+    {t:"我常擔心親近的人其實沒有那麼在乎我。", d:"anx", rev:false},
+    {t:"對方沒有及時回覆時，我會忍不住往壞的方向想。", d:"anx", rev:false},
+    {t:"我需要對方常常表示重視我，才會感到安心。", d:"anx", rev:false},
+    {t:"我害怕對方有一天會對我失去興趣而離開。", d:"anx", rev:false},
+    {t:"和親近的人起爭執時，我會擔心關係就此結束。", d:"anx", rev:false},
+    {t:"我相信親近的人即使不常說出口，也是在乎我的。", d:"anx", rev:true},
+    {t:"對方稍微冷淡時，我會覺得是不是我做錯了什麼。", d:"anx", rev:false},
+    {t:"我很少擔心親近的人會離開我。", d:"anx", rev:true},
+    {t:"當別人想跟我更親近時，我會感到不自在。", d:"avo", rev:false},
+    {t:"我習慣自己解決問題，不想麻煩或依賴別人。", d:"avo", rev:false},
+    {t:"我不太喜歡跟別人分享內心深處的感受。", d:"avo", rev:false},
+    {t:"我覺得和別人太親近，會失去自己的空間。", d:"avo", rev:false},
+    {t:"當別人向我依靠時，我會覺得有壓力。", d:"avo", rev:false},
+    {t:"向親近的人表達我的感受，對我來說很自然。", d:"avo", rev:true},
+    {t:"需要時向親近的人求助，對我來說並不困難。", d:"avo", rev:true},
+    {t:"我很容易和親近的人變得親密。", d:"avo", rev:true}
+  ];
+  var LABELS = ["非常不同意","不同意","普通","同意","非常同意"];
+  var CUT = 3, NEAR = 0.25;
+
+  var TYPES = {
+    secure:{name:"安全型傾向", desc:"你在親近關係中相對放得開：靠近不會讓你慌張，需要空間時也不會覺得被拋下。你傾向相信別人是可靠的，也相信自己值得被在乎。",
+      pros:["能自在表達需求與感受","衝突發生時較能維持對關係的信心","能同時照顧自己與他人"],
+      cons:["可能不太容易察覺對方的不安或疏離","對很不一樣的關係風格需要多一點耐心"],
+      tips:["留意身邊比較焦慮或比較需要空間的朋友，用他們習慣的方式回應","在關係出現壓力時，保持你原本的溝通習慣"]},
+    pre:{name:"偏焦慮（專注）型傾向", desc:"你很看重關係，渴望親近，也比較容易擔心對方是否在乎自己、會不會離開。對方的細微變化，常會牽動你的心情。",
+      pros:["對關係投入，願意付出心力","對他人的情緒敏銳","重視連結與真誠"],
+      cons:["容易反覆確認或往壞處想","自我價值感較容易受對方回應影響","衝突時可能特別不安"],
+      tips:["不安出現時，先分辨「事實」與「我的猜想」，再決定要不要開口問","練習多元的支持來源，除了一個人，也有朋友、家人與自己的興趣","把需求說清楚，例如「我今天比較需要你的回應」"]},
+    dis:{name:"偏逃避（疏離）型傾向", desc:"你重視獨立與自在，習慣靠自己處理事情。太靠近或太依賴時，你會想拉開一點距離，也不太習慣談很深的感受。",
+      pros:["獨立、能自己解決問題","在壓力下常保持冷靜","能給別人空間"],
+      cons:["別人可能覺得你難以靠近","需要幫助時不太開口","親密關係中容易被誤解為冷淡"],
+      tips:["試著每次多分享一點小感受，從低風險的小事開始","需要空間時直接說明，例如「我需要一個人靜一下，晚點再聊」","練習在合適的時候開口求助，讓關係互相支持"]},
+    fear:{name:"焦慮與逃避並存（恐懼）型傾向", desc:"你想要親近，卻也擔心受傷，所以常在靠近與退開之間拉扯。你可能一方面害怕被拋下，一方面又不太敢完全依賴別人。",
+      pros:["對關係感受細膩","重視真誠與安全感","有能力覺察自己的矛盾"],
+      cons:["靠近與退開之間容易消耗自己","較難放心信任","關係中可能出現反覆的拉扯"],
+      tips:["把「想靠近」和「怕受傷」兩種感覺都當作真實的，慢慢說給信任的人聽","從可預測、低風險的互動開始累積安全經驗","如果這種拉扯常讓你很累，與專業諮商人員聊聊會有幫助"]}
+  };
+
+  function $(id){return document.getElementById(id)}
+  var order = [], answers = [], idx = 0;
+
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+  function score(ans){ // ans: 以 ITEMS 原順序排列的 1–5 分
+    var s={anx:0,avo:0},n={anx:0,avo:0};
+    for(var i=0;i<ITEMS.length;i++){
+      var v=ans[i]; if(ITEMS[i].rev) v=6-v;
+      s[ITEMS[i].d]+=v; n[ITEMS[i].d]++;
+    }
+    return {anx:s.anx/n.anx, avo:s.avo/n.avo};
+  }
+  function classify(sc){
+    var a=sc.anx>CUT, v=sc.avo>CUT;
+    var key = !a&&!v?"secure": a&&!v?"pre": !a&&v?"dis":"fear";
+    var near = Math.abs(sc.anx-CUT)<=NEAR || Math.abs(sc.avo-CUT)<=NEAR;
+    return {key:key, near:near};
+  }
+  window.__attachment = {score:score, classify:classify, ITEMS:ITEMS}; // 供檢查用
+
+  function show(id){["intro","quiz","result"].forEach(function(k){$(k).hidden=(k!==id)}); window.scrollTo(0,0)}
+
+  function renderQ(){
+    var item = ITEMS[order[idx]];
+    $("qtext").textContent = item.t;
+    $("count").textContent = "第 "+(idx+1)+" / "+ITEMS.length+" 題";
+    $("bar").style.width = (idx/ITEMS.length*100)+"%";
+    var cur = answers[order[idx]];
+    var box = $("scale"); box.innerHTML="";
+    LABELS.forEach(function(l,i){
+      var b=document.createElement("button");
+      b.type="button"; b.className="opt"; b.setAttribute("aria-pressed", cur===i+1?"true":"false");
+      b.innerHTML="<b>"+(i+1)+"</b><span>"+l+"</span>";
+      b.addEventListener("click",function(){
+        answers[order[idx]]=i+1;
+        if(idx<ITEMS.length-1){ idx++; renderQ(); } else { renderQ(); $("next").textContent="看結果"; }
+      });
+      box.appendChild(b);
+    });
+    $("back").disabled = idx===0;
+    $("next").disabled = !cur;
+    $("next").textContent = idx===ITEMS.length-1 ? "看結果" : "下一題";
+  }
+
+  function drawChart(sc,key){
+    var L=44,R=300,T=16,B=272; // 繪圖區
+    function X(v){return L+(v-1)/4*(R-L)}
+    function Y(v){return B-(v-1)/4*(B-T)}
+    var mx=X(CUT), my=Y(CUT);
+    function zone(x,y,w,h,k){return '<rect class="zone'+(key===k?' on':'')+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>'}
+    function lab(x,y,t,k,anchor){return '<text class="lab'+(key===k?' on':'')+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+t+'</text>'}
+    var s='<svg viewBox="0 0 320 308" role="img" aria-label="依附焦慮與逃避的二維座標圖">';
+    s+=zone(L,T,mx-L,my-T,"pre")+zone(mx,T,R-mx,my-T,"fear")+zone(L,my,mx-L,B-my,"secure")+zone(mx,my,R-mx,B-my,"dis");
+    s+='<rect class="ax" x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'"/>';
+    s+='<line class="cut" x1="'+mx+'" y1="'+T+'" x2="'+mx+'" y2="'+B+'"/><line class="cut" x1="'+L+'" y1="'+my+'" x2="'+R+'" y2="'+my+'"/>';
+    s+=lab(L+6,T+16,"偏焦慮型","pre","start")+lab(R-6,T+16,"焦慮與逃避並存","fear","end");
+    s+=lab(L+6,B-8,"安全型","secure","start")+lab(R-6,B-8,"偏逃避型","dis","end");
+    s+='<text class="lab" x="'+((L+R)/2)+'" y="300" text-anchor="middle">依附逃避 →</text>';
+    s+='<text class="lab" transform="translate(12 '+((T+B)/2)+') rotate(-90)" text-anchor="middle">依附焦慮 →</text>';
+    [1,3,5].forEach(function(v){
+      s+='<text class="lab" x="'+X(v)+'" y="'+(B+13)+'" text-anchor="middle">'+v+'</text>';
+      s+='<text class="lab" x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>';
+    });
+    s+='<circle class="dot" cx="'+X(sc.avo)+'" cy="'+Y(sc.anx)+'" r="8"/></svg>';
+    $("chart").innerHTML=s;
+  }
+
+  function renderResult(){
+    var sc=score(answers), c=classify(sc), t=TYPES[c.key];
+    $("rType").textContent=t.name;
+    $("rDesc").textContent=t.desc;
+    var near=$("rNear");
+    if(c.near){near.hidden=false;near.textContent="你的分數接近分界點，比較像介於兩型之間，下面的描述請當作參考。"}else{near.hidden=true}
+    $("sAnx").textContent=sc.anx.toFixed(2); $("sAvo").textContent=sc.avo.toFixed(2);
+    $("bAnx").style.width=((sc.anx-1)/4*100)+"%"; $("bAvo").style.width=((sc.avo-1)/4*100)+"%";
+    function fill(id,arr){var u=$(id);u.innerHTML="";arr.forEach(function(x){var li=document.createElement("li");li.textContent=x;u.appendChild(li)})}
+    fill("rPros",t.pros); fill("rCons",t.cons); fill("rTips",t.tips);
+    drawChart(sc,c.key);
+    $("bar").style.width="100%";
+    show("result");
+  }
+
+  function begin(){
+    order=shuffle(ITEMS.map(function(_,i){return i}));
+    answers=new Array(ITEMS.length); idx=0;
+    show("quiz"); renderQ();
+  }
+
+  $("start").addEventListener("click",begin);
+  $("again").addEventListener("click",begin);
+  $("back").addEventListener("click",function(){if(idx>0){idx--;renderQ()}});
+  $("next").addEventListener("click",function(){
+    if(!answers[order[idx]]) return;
+    if(idx<ITEMS.length-1){idx++;renderQ()} else {renderResult()}
+  });
+})();
+</script>
